@@ -178,7 +178,27 @@
       .proj .when { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--ink-soft); padding-top: 0.35rem; }
       .proj h3 { font-family: "Noto Serif SC", serif; font-size: 1.2rem; font-weight: 900; margin-bottom: 0.3rem; }
       .proj p { color: var(--ink-soft); font-size: 0.97rem; max-width: 36rem; }
-      .proj .tags { margin-top: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+      .proj .proj-lead { color: var(--ink); font-weight: 500; font-size: 1rem; }
+      .proj-points { margin-top: 0.7rem; max-width: 38rem; }
+      .proj-points li {
+        position: relative; padding: 0.32rem 0 0.32rem 1.1rem;
+        color: var(--ink-soft); font-size: 0.94rem; line-height: 1.6;
+      }
+      .proj-points li::before {
+        content: ""; position: absolute; left: 0; top: 0.78rem;
+        width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--amber);
+      }
+      .proj-points li strong { color: var(--ink); font-weight: 700; }
+      .proj-note {
+        margin-top: 0.7rem; padding: 0.65rem 0.85rem; max-width: 38rem;
+        background: var(--paper-2); border-radius: 0.5rem;
+        color: var(--ink-soft); font-size: 0.9rem; line-height: 1.6;
+      }
+      .proj-note .note-k {
+        font-family: "IBM Plex Mono", monospace; font-size: 0.75rem; letter-spacing: 0.08em;
+        color: var(--brick); font-weight: 600; margin-right: 0.4rem;
+      }
+      .proj .tags { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
       .tag {
         font-size: 0.78rem; font-weight: 500; padding: 0.18rem 0.6rem; border-radius: 999px;
         border: 1px solid var(--line); color: var(--ink-soft);
@@ -332,16 +352,20 @@
             <div class="when">2026 · 11</div>
             <div>
               <h3>ESP32-C3 四路功率监测仪</h3>
-              <p>
-                四颗 INA226 同时测四路电压、电流和功率，结果显示在一块 428×142 的条形 LCD 上，
-                带 WiFi、网页控制台和 OTA 升级。从闪烁、内存放不下整帧画面一路调到四路读数全部正常，
-                顺带把 245 发热芯也点着了。
-              </p>
+              <p class="proj-lead">四路电源实时监测 + 条形屏显示 + 网页控制台。</p>
+              <ul class="proj-points">
+                <li>四颗 <strong>INA226</strong>（地址 0x40~0x43，对应 A1 / C1 / C2 / C3 四路）测电压、电流、功率</li>
+                <li>2.79 寸 <strong>428×142 NV3007</strong> 条形 LCD，LovyanGFX 驱动</li>
+                <li>WiFi <strong>AP+STA 双模</strong>、NTP 对时，网页控制台可改全部设置，支持 OTA 升级</li>
+                <li>待机时钟页：可换字体 / 颜色、SPIFFS 背景图，还有滚动字幕</li>
+              </ul>
+              <p class="proj-note"><span class="note-k">踩坑</span>ESP32-C3 内存被分成两块不连续区域，整帧画布放不下导致闪烁，最后用直绘 + 局部刷新解决；前后联调了 21 轮。</p>
+              <p class="proj-note"><span class="note-k">结果</span>2026-11-30 四路传感器读数全部正常，245 发热芯正常发热，项目收尾。</p>
               <div class="tags">
+                <span class="tag">ESP-IDF 6.1.1</span>
                 <span class="tag">ESP32-C3</span>
-                <span class="tag">ESP-IDF</span>
                 <span class="tag">INA226 ×4</span>
-                <span class="tag">NV3007 条形屏</span>
+                <span class="tag">NV3007</span>
                 <span class="tag">LovyanGFX</span>
               </div>
             </div>
@@ -352,15 +376,19 @@
             <div class="when">2026 · 11</div>
             <div>
               <h3>家庭网络与远程访问</h3>
-              <p>
-                主路由是移动 RAX3000M，刷了官方 OpenWrt。公网 IPv6 地址是真的有，
-                但入站被光猫 GM620 的防火墙拦在门外，超管入口在这版固件上全封死了——
-                折腾一晚上，结论是先放一放，哪天想弄了再走出站隧道那条路。
-              </p>
+              <p class="proj-lead">想从外网直连回家里的 OpenWrt，结果一路查到了光猫这一层。</p>
+              <ul class="proj-points">
+                <li>主路由 <strong>CMCC RAX3000M</strong>（官方 OpenWrt 25.12.4），下挂在路由模式的光猫吉比特 GM620 下面</li>
+                <li>确认拿到了真公网 IPv6 和 <strong>/62 前缀委派</strong>（DHCPv6-PD）</li>
+                <li>RAX 侧防火墙规则和 SSH 都验证无误，但三个公网地址从外网测全被拦</li>
+                <li>GM620 超管密码已被下发改掉、开 Telnet 的入口在新固件上被封、Telnet 端口关闭</li>
+              </ul>
+              <p class="proj-note"><span class="note-k">结论</span>卡点在光猫的 IPv6 防火墙。已注册 DuckDNS 域名 yudr.duckdns.org；下一步可选出站隧道（Tailscale）或找移动改桥接，先放一放。</p>
               <div class="tags">
-                <span class="tag">OpenWrt 25.12</span>
+                <span class="tag">OpenWrt 25.12.4</span>
                 <span class="tag">RAX3000M</span>
                 <span class="tag">IPv6</span>
+                <span class="tag">DHCPv6-PD</span>
                 <span class="tag">DuckDNS</span>
               </div>
             </div>
@@ -371,17 +399,20 @@
             <div class="when">2026 · 11</div>
             <div>
               <h3>这个网站</h3>
-              <p>
-                就是你正在看的这一页：一个纯静态的单页网站，没有后端、没有数据库，
-                一个 HTML 文件走天下。下一步打算把它挂到 GitHub Pages 上，
-                再绑一个自己的域名。
-              </p>
+              <p class="proj-lead">纯静态单页个人站，一个 HTML 文件走天下。</p>
+              <ul class="proj-points">
+                <li>已正式上线在 <strong>GitHub Pages</strong>：<a href="https://yudrman.github.io" target="_blank" rel="noopener">yudrman.github.io</a>（仓库 yudrman/yudrman.github.io）</li>
+                <li>页面里嵌入了 <strong>Spotify 歌单播放器</strong>，不用跳出页面就能直接播歌</li>
+                <li>没有后端、没有数据库，改文件提交后自动重新发布</li>
+              </ul>
+              <p class="proj-note"><span class="note-k">踩坑</span>Pages 构建曾因发布目录误选 /docs、文件名大小写问题失败，排查日志后修好。</p>
               <div class="tags">
                 <span class="tag">HTML / CSS / JS</span>
-                <span class="tag">GitHub Pages（计划中）</span>
+                <span class="tag">GitHub Pages</span>
+                <span class="tag">Spotify Embed</span>
               </div>
             </div>
-            <span class="status status-new">刚刚上线</span>
+            <span class="status status-done">已上线</span>
           </article>
         </section>
 

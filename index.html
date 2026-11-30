@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>300w全协议快充</title>
+<style>
+:root{--bg:#070b14; --card:#111a2e; --line:#1f2c46; --text:#e8eefc; --dim:#8fa0bd; --accent:#5eead4; --blue:#2563eb;}
+body.light-mode {--bg:#f0f4f8; --card:#ffffff; --line:#cbd5e1; --text:#0f172a; --dim:#64748b; --accent:#0284c7; --blue:#2563eb;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0; padding:20px; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; min-height:100vh; transition:0.3s;}
+.w{max-width:1080px;margin:auto}
+header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+h1{font-size:20px;margin:0;} h1 span{color:var(--accent);}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;}
+.ch{display:flex;justify-content:space-between;margin-bottom:8px}
+.nm{font-size:14px;font-weight:700;color:var(--accent);} .ad{font-size:12px;color:var(--dim);}
+.b{font-size:32px;font-weight:800;line-height:1.1;display:flex;align-items:baseline}
+.b i{font-size:15px;color:var(--dim);font-style:normal;margin-left:6px}
+.r{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:8px}
+.r b{color:var(--text);}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px;}
+.k h2{font-size:13px;text-transform:uppercase;color:var(--dim);margin:0 0 12px;}
+.row{display:flex;gap:10px;margin-bottom:10px;align-items:center;flex-wrap:wrap}
+select,input,button{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;outline:none;}
+input[type="range"]{ padding: 0; height: 30px; flex: 1; min-width: 100px; }
+button{background:var(--blue);color:#fff;cursor:pointer;border:none;font-weight:600;transition:0.2s;}
+button.g{background:var(--dim);} button.red{background:#e11d48;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:768px){.grid-2{grid-template-columns:1fr;}}
+.badge{background:var(--accent);color:#000;padding:2px 6px;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer;}
+
+.canvas-wrap{position:relative;width:100%;max-width:428px;aspect-ratio:428/142;background:#000;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px; margin-left:auto; margin-right:auto;}
+#master-preview{width:100%;height:100%;display:block;object-fit:contain;}
+
+.preview-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+.preview-tab { padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; background: var(--line); color: var(--dim); border: 1px solid transparent; transition: 0.2s; }
+.preview-tab.active { background: var(--bg); border-color: var(--accent); color: var(--accent); font-weight: bold; }
+
+#crop-modal{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.95);z-index:9999;flex-direction:column;justify-content:center;align-items:center;backdrop-filter:blur(5px);}
+.crop-container{position:relative;width:90vw;max-width:800px;aspect-ratio:428/142;overflow:hidden;background:#111;border:2px dashed var(--accent);border-radius:8px;touch-action:none;}
+#crop-canvas{width:100%;height:100%;display:block;}
+.crop-controls{position:absolute;bottom:30px;width:100%;display:flex;justify-content:center;gap:20px;}
+.crop-btn{padding:12px 30px;font-size:16px;border-radius:30px;box-shadow:0 4px 12px rgba(0,0,0,0.5);}
+.val-box { font-size: 12px; font-weight: bold; color: var(--accent); width: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="w">
+  <header><h1>300w <span>全协议快充</span></h1><div><span class="badge" onclick="toggleWebTheme()">切换网页深浅色</span><span style="font-weight:bold" id="s0"></span></div></header>
+  <div class="grid" id="g"></div>
+
+  <div class="grid-2">
+    <div>
+      <div class="preview-tabs">
+        <div class="preview-tab active" id="tab-data" onclick="switchPreviewMode('data')">数据面板预览</div>
+        <div class="preview-tab" id="tab-standby" onclick="switchPreviewMode('standby')">待机面板预览</div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="master-preview" width="428" height="142"></canvas>
+      </div>
+
+      <div class="k">
+        <h2>主面板显示设置</h2>
+        <div class="row"><select id="ui_layout" onchange="changeUiLayout(this.value)" style="width:100%">
+          <option value="0">经典卡片布局</option>
+          <option value="1">紧凑列表布局</option>
+          <option value="2">大字极简布局</option>
+          <option value="3">车辆仪表盘布局</option>
+        </select></div>
+        <div class="row"><select id="theme" onchange="changeTheme(this.value)" style="width:100%"><option value="0">Midnight 深色</option><option value="1">Paper 浅色</option><option value="2">Neon 霓虹</option><option value="3">Amber 琥珀</option><option value="4">Lake 湖泊</option></select></div>
+      </div>
+
+      <div class="k">
+        <h2>时钟待机定制</h2>
+        <div class="row"><label><input type="checkbox" id="show_time" checked onchange="updateStandbyPreview()"> 开启时钟显示 (字幕开启时自动隐藏)</label></div>
+        
+        <div class="row" style="margin-top:15px;">
+          <label style="font-size:12px;">水平位置:</label><span class="val-box" id="cx_val">居中</span>
+          <input type="range" id="cx" min="0" max="4" step="1" value="2" oninput="updateStandbyPreview()">
+        </div>
+        <div class="row">
+          <label style="font-size:12px;">垂直位置:</label><span class="val-box" id="cy_val">居中</span>
+          <input type="range" id="cy" min="0" max="4" step="1" value="2" oninput="updateStandbyPreview()">
+        </div>
+        <div class="row">
+          <label style="font-size:12px;">字号大小:</label><span class="val-box" id="cs_val">中</span>
+          <input type="range" id="cs" min="0" max="4" step="1" value="2" oninput="updateStandbyPreview()">
+        </div>
+        <div class="row">
+          <label style="font-size:12px;">字色: <input type="color" id="cc" value="#00ffff" oninput="updateStandbyPreview()"></label>
+          <label title="开启后自动跟背景反色"><input type="checkbox" id="ci" onchange="updateStandbyPreview()"> 字体与背景反差</label>
+        </div>
+        <button onclick="applyClockSettings()" style="width:100%">保存时钟配置</button>
+      </div>
+
+      <div class="k">
+        <h2>滚动字幕设置</h2>
+        <div class="row"><label><input type="checkbox" id="marquee_enable" onchange="updateStandbyPreview()"> 开启滚动字幕 (自动隐藏时钟)</label></div>
+        <div class="row"><input type="text" id="marquee_text" value="欢迎使用 300w 全协议快充！" style="flex:1;" oninput="updateStandbyPreview()"></div>
+        
+        <div class="row">
+          <label style="font-size:12px;">字号大小: </label><span class="val-box" id="mfs_val">中</span>
+          <input type="range" id="marquee_fs" min="0" max="4" step="1" value="2" oninput="updateStandbyPreview()">
+        </div>
+        <div class="row">
+          <label style="font-size:12px;">垂直位置: </label><span class="val-box" id="my_val">居中</span>
+          <input type="range" id="marquee_y" min="0" max="4" step="1" value="2" oninput="updateStandbyPreview()">
+        </div>
+        <div class="row">
+          <label style="font-size:12px;">滚动速度: </label><span class="val-box" id="msp_val">中</span>
+          <input type="range" id="marquee_speed" min="0" max="4" step="1" value="2" oninput="updateStandbyPreview()">
+        </div>
+        
+        <div class="row">
+          <label style="font-size:12px;">动画样式: </label>
+          <select id="marquee_style" style="flex:1" onchange="updateStandbyPreview()"><option value="0">跑马灯 (滚动)</option><option value="1">静态居中</option><option value="2">呼吸闪烁</option></select>
+        </div>
+        <div class="row"><label style="font-size:12px;">字色: <input type="color" id="marquee_color" value="#00ff00" oninput="updateStandbyPreview()"></label></div>
+        <button onclick="applyMarqueeSettings()" style="width:100%">生成并保存字幕</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="k">
+        <h2>时钟背景图片</h2>
+        <div class="row">
+            <button onclick="openCropModal()" class="g" style="flex:1;">选择图片并裁剪</button>
+            <button onclick="clearBg()" class="red">清除背景</button>
+        </div>
+      </div>
+      <div class="k"><h2>固件 OTA 升级</h2><input type="file" id="ota-file" accept=".bin" style="width:100%;margin-bottom:10px;"><button onclick="uploadOTA()" class="red" style="width:100%">开始升级</button><div id="ota-status" style="font-size:13px;color:#fbbf71;margin-top:8px;"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="crop-modal">
+  <div class="crop-container" id="crop-container"><canvas id="crop-canvas"></canvas></div>
+  <div style="color:white;margin-top:15px;font-size:14px;opacity:0.8;">双指缩放 / 滚轮缩放，单指拖动</div>
+  <div class="crop-controls"><button class="g crop-btn" onclick="closeCropModal()">取消</button><button class="crop-btn" onclick="confirmCrop()">确认上传</button></div>
+</div>
+
+<input type="file" id="file-input" accept="image/*" style="display:none;">
+
+<script>
+const MAP_CS = [0.8, 1.0, 1.2, 1.5, 2.0];      
+const MAP_FS = [16, 20, 24, 30, 36];           
+const MAP_SPEED = [1, 3, 5, 7, 9];             
+const LBL_POS = ["靠左/上", "偏左/上", "居中", "偏右/下", "靠右/下"];
+const LBL_SIZE = ["最小", "较小", "中等", "较大", "最大"];
+const LBL_SPEED = ["最慢", "较慢", "中等", "较快", "最快"];
+
+const THEME_COLORS = [
+  { bg: "#080C18", card: "#141C2E", border: "#26324C", header_bg: "#0A1022", header_fg: "#FFFFFF", text: "#FFFFFF", dim: "#8C9BB4", accent: "#5EEAD4", ok: "#34D399", warn: "#FACC15", bad: "#F87171" }, // Midnight
+  { bg: "#F4F6FA", card: "#FFFFFF", border: "#D2D8E4", header_bg: "#2563EB", header_fg: "#FFFFFF", text: "#0F172A", dim: "#64748B", accent: "#2563EB", ok: "#059669", warn: "#D97706", bad: "#DC2626" }, // Paper
+  { bg: "#0A0A0F", card: "#14141E", border: "#3C1464", header_bg: "#000000", header_fg: "#FFFFFF", text: "#FFFFFF", dim: "#B4A0E6", accent: "#FF00C8", ok: "#00F0FF", warn: "#FFE600", bad: "#FF00C8" }, // Neon
+  { bg: "#0F0A05", card: "#1E140A", border: "#5A3C0A", header_bg: "#000000", header_fg: "#FFB020", text: "#FFB020", dim: "#BE965A", accent: "#FFB020", ok: "#78DC5A", warn: "#FFD25A", bad: "#FF503C" }, // Amber
+  { bg: "#EBF5FF", card: "#FFFFFF", border: "#B4C8DC", header_bg: "#1C76B4", header_fg: "#FFFFFF", text: "#0F172A", dim: "#475569", accent: "#1C76B4", ok: "#059669", warn: "#D97706", bad: "#DC2626" }  // Lake
+];
+
+// 注意这里顺序：左边是C3，最右是A1，完全对应底层 INA_NAME
+let fakeData = [
+  { name: "A1", p: 12.34, v: 5.12, i: 2.41 }, // 索引 0 对应最右边
+  { name: "C1", p: 45.67, v: 20.11, i: 2.27 },
+  { name: "C2", p: 0.00, v: 0.00, i: 0.00 },
+  { name: "C3", p: 88.88, v: 12.00, i: 7.40 }  // 索引 3 对应最左边
+];
+let fakeTotal = 146.89;
+
+const masterCanvas = document.getElementById('master-preview');
+const mCtx = masterCanvas.getContext('2d');
+let currentBgImage = null;
+let currentPreviewMode = 'data';
+
+function toggleWebTheme() { document.body.classList.toggle('light-mode'); }
+function switchPreviewMode(mode) {
+    currentPreviewMode = mode;
+    document.getElementById('tab-data').classList.toggle('active', mode === 'data');
+    document.getElementById('tab-standby').classList.toggle('active', mode === 'standby');
+    updateAllPreviews();
+}
+
+function updateAllPreviews() {
+  document.getElementById('cx_val').innerText = LBL_POS[document.getElementById('cx').value];
+  document.getElementById('cy_val').innerText = LBL_POS[document.getElementById('cy').value];
+  document.getElementById('cs_val').innerText = LBL_SIZE[document.getElementById('cs').value];
+  document.getElementById('mfs_val').innerText = LBL_SIZE[document.getElementById('marquee_fs').value];
+  document.getElementById('my_val').innerText = LBL_POS[document.getElementById('marquee_y').value];
+  document.getElementById('msp_val').innerText = LBL_SPEED[document.getElementById('marquee_speed').value];
+
+  if (currentPreviewMode === 'data') drawDataMode();
+  else drawStandbyMode();
+}
+function updateDataPreview() { switchPreviewMode('data'); }
+function updateStandbyPreview() { switchPreviewMode('standby'); }
+
+// --- 绘制数据面板 ---
+function drawDataMode() {
+  const layout = parseInt(document.getElementById('ui_layout').value);
+  const themeIdx = parseInt(document.getElementById('theme').value);
+  const color = THEME_COLORS[themeIdx];
+
+  mCtx.fillStyle = color.bg; mCtx.fillRect(0, 0, 428, 142);
+  
+  mCtx.fillStyle = color.header_bg; mCtx.fillRect(0, 0, 428, 26);
+  mCtx.fillStyle = color.header_fg; mCtx.font = "bold 12px sans-serif"; mCtx.fillText(`TOTAL  ${fakeTotal.toFixed(2)} W`, 10, 17);
+  mCtx.textAlign = "right"; mCtx.fillStyle = color.accent; mCtx.fillText("STA 192.168.1.100", 418, 17); mCtx.textAlign = "left";
+  mCtx.fillStyle = color.accent; mCtx.fillRect(0, 25, 428, 1);
+
+  if (layout === 0) {
+    // 经典卡片 (A1在最右)
+    for (let k = 0; k < 4; k++) {
+      const d = fakeData[k], x = 428 - 107 * (k + 1) + 3;
+      mCtx.fillStyle = color.card; mCtx.strokeStyle = color.border;
+      mCtx.beginPath(); mCtx.roundRect(x, 29, 101, 110, 9); mCtx.fill(); mCtx.stroke();
+      mCtx.fillStyle = color.dim; mCtx.font = "10px sans-serif"; mCtx.fillText(d.name, x + 7, 44);
+      mCtx.fillStyle = color.text; mCtx.font = "bold 22px monospace"; mCtx.fillText(d.p.toFixed(2), x + 7, 68);
+      mCtx.fillStyle = color.dim; mCtx.font = "10px sans-serif";
+      mCtx.fillText(`${d.v.toFixed(2)} V`, x + 7, 88); mCtx.fillText(`${d.i.toFixed(3)} A`, x + 7, 105);
+    }
+     } 
+     else if (layout === 1) {
+    // 紧凑列表 (C3在最上，A1在最下)
+    mCtx.font = "bold 14px monospace";
+    for (let k = 0; k < 4; k++) {
+      const d = fakeData[k], y = 45 + k * 26; // 【修改】k=0(A1)在最下面，k=3(C3)在最上面
+      mCtx.fillStyle = color.accent; mCtx.fillText(d.name, 10, y);
+      mCtx.fillStyle = color.text; mCtx.fillText(`${d.p.toFixed(2)} W    ${d.v.toFixed(3)} V    ${d.i.toFixed(3)} A`, 60, y);
+    }
+  }else if (layout === 2) {
+    // 大字极简 (A1在最右，小字下移)
+    mCtx.textAlign = "center";
+    mCtx.fillStyle = color.accent; mCtx.font = "bold 40px sans-serif"; mCtx.fillText(`${fakeTotal.toFixed(2)} W`, 214, 60);
+    mCtx.fillStyle = color.dim; mCtx.font = "12px sans-serif";
+    for (let k = 0; k < 4; k++) {
+      let x = 428 - 60 - k * 105;
+      mCtx.fillText(`${fakeData[k].name}: ${fakeData[k].p.toFixed(1)}W`, x, 120);
+    }
+    mCtx.textAlign = "left";
+  } else if (layout === 3) {
+    // 车辆仪表盘 (A1在最右)
+    for (let k = 0; k < 4; k++) {
+      const d = fakeData[k];
+      const cx = 428 - 53 - k * 107;
+      const cy = 80;
+      const radius = 40;
+      const lineWidth = 8;
+      
+      mCtx.beginPath();
+      mCtx.arc(cx, cy, radius, 135 * Math.PI / 180, 405 * Math.PI / 180);
+      mCtx.strokeStyle = color.card;
+      mCtx.lineWidth = lineWidth;
+      mCtx.lineCap = "round";
+      mCtx.stroke();
+
+      const ratio = Math.min(d.p / 100, 1.0);
+      if (ratio > 0) {
+        let barColor = color.ok;
+        if (ratio > 0.8) barColor = color.bad;
+        else if (ratio > 0.5) barColor = color.warn;
+        
+        mCtx.beginPath();
+        const startA = 135 * Math.PI / 180;
+        const endA = startA + (270 * Math.PI / 180) * ratio;
+        mCtx.arc(cx, cy, radius, startA, endA);
+        mCtx.strokeStyle = barColor;
+        mCtx.lineWidth = lineWidth;
+        mCtx.stroke();
+      }
+
+      mCtx.textAlign = "center";
+      mCtx.fillStyle = color.dim; mCtx.font = "bold 12px sans-serif"; mCtx.fillText(d.name, cx, cy - 10);
+      mCtx.fillStyle = color.text; mCtx.font = "bold 18px monospace"; mCtx.fillText(d.p.toFixed(1), cx, cy + 12);
+      mCtx.fillStyle = color.dim; mCtx.font = "10px sans-serif"; mCtx.fillText("W", cx, cy + 24);
+    }
+    mCtx.textAlign = "left";
+  }
+}
+
+// --- 绘制待机面板 ---
+function drawStandbyMode() {
+  if (currentBgImage) mCtx.drawImage(currentBgImage, 0, 0, 428, 142);
+  else { mCtx.fillStyle = "#000"; mCtx.fillRect(0, 0, 428, 142); }
+
+  const isTimeEnabled = document.getElementById('show_time').checked;
+  const isMarqueeEnabled = document.getElementById('marquee_enable').checked;
+
+  if (isMarqueeEnabled) {
+    const vfs = parseInt(document.getElementById('marquee_fs').value);
+    const vy = parseInt(document.getElementById('marquee_y').value);
+    const fs = MAP_FS[vfs];
+    mCtx.font = `bold ${fs}px "Microsoft YaHei", sans-serif`; mCtx.textBaseline = "middle";
+    mCtx.fillStyle = document.getElementById('marquee_color').value;
+    const text = document.getElementById('marquee_text').value;
+    const safeY = [fs / 2 + 2, (142 - fs) * 0.25 + fs / 2, 142 / 2, (142 - fs) * 0.75 + fs / 2, 142 - fs / 2 - 2][vy];
+    mCtx.fillText(text, 10, safeY);
+  } 
+  else if (isTimeEnabled) {
+    const vx = parseInt(document.getElementById('cx').value), vy = parseInt(document.getElementById('cy').value), vs = parseInt(document.getElementById('cs').value);
+    const fs = 32 * MAP_CS[vs];
+    mCtx.font = `bold ${fs}px monospace`; mCtx.textBaseline = "middle";
+    const isInvert = document.getElementById('ci').checked;
+    mCtx.fillStyle = isInvert ? "#FFFFFF" : document.getElementById('cc').value;
+    const clockText = "12:34:56";
+    const textWidth = mCtx.measureText(clockText).width;
+    const safeX = [textWidth / 2 + 2, (428 - textWidth) * 0.25 + textWidth / 2, 428 / 2, (428 - textWidth) * 0.75 + textWidth / 2, 428 - textWidth / 2 - 2][vx];
+    const safeY = [fs / 2 + 2, (142 - fs) * 0.25 + fs / 2, 142 / 2, (142 - fs) * 0.75 + fs / 2, 142 - fs / 2 - 2][vy];
+    mCtx.textAlign = "center"; mCtx.fillText(clockText, safeX, safeY); mCtx.textAlign = "left";
+  }
+}
+
+function changeUiLayout(val) { fetch('/ui_layout', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'layout='+val}).then(() => updateDataPreview()); }
+function changeTheme(id){ fetch('/theme', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'id='+id}).then(() => updateDataPreview()); }
+
+function applyClockSettings(){
+  const vx = parseInt(document.getElementById('cx').value), vy = parseInt(document.getElementById('cy').value), vs = parseInt(document.getElementById('cs').value);
+  const MAP_CX = [50, 132, 214, 296, 378], MAP_CY = [15, 40, 71, 100, 125];
+  const x = MAP_CX[vx], y = MAP_CY[vy], s = MAP_CS[vs];
+  const c = document.getElementById('cc').value.replace('#', ''); const i = document.getElementById('ci').checked ? 1 : 0; const show_time = document.getElementById('show_time').checked ? 1 : 0;
+  const rgb2 = (hex) => { const r = parseInt(hex.substr(0,2), 16) >> 3, g = parseInt(hex.substr(2,2), 16) >> 2, b = parseInt(hex.substr(4,2), 16) >> 3; return ((r << 11) | (g << 5) | b).toString(16); };
+  fetch('/clock_cfg', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:`x=${x}&y=${y}&size=${s}&color=${rgb2(c)}&invert=${i}&show_time=${show_time}` }).then(()=>alert('时钟配置已保存'));
+}
+
+async function applyMarqueeSettings() {
+  const text = document.getElementById('marquee_text').value; if(!text) return alert('请输入字幕');
+  const enable = document.getElementById('marquee_enable').checked ? 1 : 0; const style = document.getElementById('marquee_style').value; const color = document.getElementById('marquee_color').value;
+  const fs = MAP_FS[parseInt(document.getElementById('marquee_fs').value)]; const speed = MAP_SPEED[parseInt(document.getElementById('marquee_speed').value)]; const y = [20, 45, 71, 95, 120][parseInt(document.getElementById('marquee_y').value)];
+
+  const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+  ctx.font = `bold ${fs}px "Microsoft YaHei", sans-serif`; const metrics = ctx.measureText(text);
+  c.width = Math.max(200, Math.ceil(metrics.width) + 40); c.height = fs + 8;
+  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.font = `bold ${fs}px "Microsoft YaHei", sans-serif`; ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, 20, c.height / 2);
+
+  const imgData = ctx.getImageData(0, 0, c.width, c.height).data; const buffer = new Uint16Array(c.width * c.height); let p = 0;
+  for (let i = 0; i < imgData.length; i += 4) { const r = imgData[i] >> 3, g = imgData[i+1] >> 2, b = imgData[i+2] >> 3; buffer[p++] = (r << 11) | (g << 5) | b; }
+
+  const btn = document.querySelector('button[onclick="applyMarqueeSettings()"]'); btn.innerText = "生成中..."; btn.disabled = true;
+  try {
+    await fetch('/marquee_cfg', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:`enable=${enable}&speed=${speed}&style=${style}&y=${y}` });
+    const res = await fetch(`/upload_marquee?w=${c.width}&h=${c.height}`, { method: 'POST', body: buffer.buffer });
+    if(res.ok) alert('字幕已生成并保存！'); else alert('上传失败');
+  } catch(e) { alert('网络错误'); } finally { btn.innerText = "生成并保存字幕"; btn.disabled = false; }
+}
+
+// ================= 背景裁剪 =================
+const cropModal = document.getElementById('crop-modal'); const cropCanvas = document.getElementById('crop-canvas'); const cctx = cropCanvas.getContext('2d'); const cropContainer = document.getElementById('crop-container'); const fileInput = document.getElementById('file-input');
+let cropImg = new Image(); let cScale = 1, cMinScale = 1, cX = 0, cY = 0; let isDragging = false, isPinching = false; let lastX = 0, lastY = 0, lastDist = 0; const CANVAS_W = 428, CANVAS_H = 142;
+
+function openCropModal() { fileInput.value = ''; fileInput.click(); }
+fileInput.onchange = (e) => {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => { cropImg.onload = () => { cropModal.style.display = 'flex'; const rect = cropContainer.getBoundingClientRect(); cropCanvas.width = rect.width; cropCanvas.height = rect.height; cMinScale = Math.max(cropCanvas.width / cropImg.width, cropCanvas.height / cropImg.height); cScale = cMinScale; cX = (cropCanvas.width - cropImg.width * cScale) / 2; cY = (cropCanvas.height - cropImg.height * cScale) / 2; drawCrop(); }; cropImg.src = ev.target.result; };
+  reader.readAsDataURL(file);
+};
+function drawCrop() { cctx.fillStyle = '#000'; cctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height); cctx.drawImage(cropImg, cX, cY, cropImg.width * cScale, cropImg.height * cScale); }
+function closeCropModal() { cropModal.style.display = 'none'; }
+cropContainer.addEventListener('wheel', (e) => { e.preventDefault(); zoomImage(e.deltaY > 0 ? 0.9 : 1.1, e.offsetX, e.offsetY); });
+cropContainer.addEventListener('mousedown', (e) => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('mousemove', (e) => { if(!isDragging) return; cX += e.clientX - lastX; cY += e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; drawCrop(); });
+window.addEventListener('mouseup', () => isDragging = false);
+cropContainer.addEventListener('touchstart', (e) => { if(e.touches.length === 1) { isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; } else if(e.touches.length === 2) { isDragging = false; isPinching = true; lastDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); } }, {passive: false});
+cropContainer.addEventListener('touchmove', (e) => { e.preventDefault(); if(isDragging && e.touches.length === 1) { const curX = e.touches[0].clientX, curY = e.touches[0].clientY; if (lastX !== 0 && lastY !== 0) { cX += curX - lastX; cY += curY - lastY; } lastX = curX; lastY = curY; drawCrop(); } else if(isPinching && e.touches.length === 2) { const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); const rect = cropContainer.getBoundingClientRect(); const centerX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left; const centerY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top; zoomImage(dist / lastDist, centerX, centerY); lastDist = dist; } }, {passive: false});
+cropContainer.addEventListener('touchend', (e) => { if(e.touches.length < 2) isPinching = false; if(e.touches.length === 0) { isDragging = false; lastX = 0; lastY = 0; } else if (e.touches.length === 1) { isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; } });
+function zoomImage(factor, cx, cy) { const newScale = Math.max(cMinScale, Math.min(cScale * factor, cMinScale * 5)); if(newScale === cScale) return; const ratio = newScale / cScale; cX = cx - (cx - cX) * ratio; cY = cy - (cy - cY) * ratio; cScale = newScale; const dW = cropImg.width * cScale, dH = cropImg.height * cScale; if (cX > 0) cX = 0; if (cY > 0) cY = 0; if (cX + dW < cropCanvas.width) cX = cropCanvas.width - dW; if (cY + dH < cropCanvas.height) cY = cropCanvas.height - dH; drawCrop(); }
+
+async function confirmCrop() {
+  const offCanvas = document.createElement('canvas'); offCanvas.width = CANVAS_W; offCanvas.height = CANVAS_H; const octx = offCanvas.getContext('2d'); octx.drawImage(cropCanvas, 0, 0, CANVAS_W, CANVAS_H);
+  currentBgImage = new Image(); currentBgImage.src = offCanvas.toDataURL(); currentBgImage.onload = () => { updateStandbyPreview(); };
+  const imgData = octx.getImageData(0, 0, CANVAS_W, CANVAS_H).data; const buffer = new Uint16Array(CANVAS_W * CANVAS_H); let p = 0;
+  for (let i = 0; i < imgData.length; i += 4) { const r = imgData[i] >> 3, g = imgData[i+1] >> 2, b = imgData[i+2] >> 3; buffer[p++] = (r << 11) | (g << 5) | b; }
+  const btn = document.querySelector('.crop-btn[onclick="confirmCrop()"]'); btn.innerText = "上传中..."; btn.disabled = true;
+  try { const res = await fetch('/upload_bg', { method: 'POST', body: buffer.buffer }); if(res.ok) closeCropModal(); else alert('上传失败'); } catch(e) { alert('网络错误'); } finally { btn.innerText = "确认上传"; btn.disabled = false; }
+}
+
+async function clearBg() { const res = await fetch('/clear_bg', { method: 'POST' }); if(res.ok) { alert('背景已清除'); currentBgImage = null; updateStandbyPreview(); } }
+
+async function pollData(){
+  try{
+    const d = await (await fetch('/api/data')).json();
+    document.getElementById('s0').innerHTML = `Total ${d.total.toFixed(2)} W`;
+    document.getElementById('g').innerHTML = d.cells.map(c=>`
+      <div class="c${c.ok?'':' off'}">
+        <div class="ch"><span class="nm">${c.name}</span><span class="ad">${c.addr}</span></div>
+        <div class="b">${c.ok?c.p.toFixed(2):'--'}<i>W</i></div>
+        <div class="r"><span>Voltage</span><b>${c.ok?c.v.toFixed(3)+'V':'--'}</b></div>
+        <div class="r"><span>Current</span><b>${c.ok?c.i.toFixed(3)+'A':'--'}</b></div>
+      </div>`).join('');
+    if(d.cells && d.cells.length === 4) { fakeTotal = d.total; for(let i=0; i<4; i++) { fakeData[i].p = d.cells[i].p; fakeData[i].v = d.cells[i].v; fakeData[i].i = d.cells[i].i; } }
+    document.getElementById('ui_layout').value = String(d.ui_layout); document.getElementById('theme').value = String(d.theme);
+    if(currentPreviewMode === 'data') drawDataMode();
+  }catch(e){}
+}
+setInterval(pollData, 1000); pollData();
+
+async function uploadOTA(){
+  const file = document.getElementById('ota-file').files[0]; if(!file) return alert('请选择 .bin 固件');
+  const status = document.getElementById('ota-status'); status.innerHTML = "正在上传固件，请勿断电...";
+  const xhr = new XMLHttpRequest(); xhr.open("POST", "/ota", true);
+  xhr.onload = () => { if(xhr.status === 200) { status.innerHTML = "<span style='color:#34d399'>升级成功！重启中...</span>"; setTimeout(()=>location.reload(), 5000); } else status.innerHTML = "<span style='color:#f87171'>失败：" + xhr.responseText + "</span>"; };
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable) status.innerHTML = `进度: ${Math.round((e.loaded / e.total) * 100)}%`; };
+  xhr.send(file);
+}
+updateAllPreviews();
+</script>
+</body>
+</html>

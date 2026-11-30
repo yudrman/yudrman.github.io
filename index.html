@@ -4,8 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
     <title>我的网站</title>
+    <meta name="description" content="usin 的个人主页：ESP32-C3 嵌入式项目、家庭网络折腾记录、常听的 2000~2010 华语经典歌单与常用链接。" />
+    <meta property="og:title" content="我的网站" />
+    <meta property="og:description" content="usin 的个人主页：ESP32-C3 嵌入式项目、家庭网络折腾记录、常听的 2000~2010 华语经典歌单与常用链接。" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23103c49'/%3E%3Ctext x='29' y='45' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23f4ecdc' text-anchor='middle'%3EU%3C/text%3E%3Ccircle cx='48' cy='45' r='4.5' fill='%23b3402a'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -87,7 +91,7 @@
       button { font: inherit; cursor: pointer; }
       button, a.btn, .nav-links a, .link-card { min-height: 2.25rem; }
 
-      .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+      .wrap { max-width: 80rem; margin: 0 auto; padding: 0 1.5rem; }
 
       /* ---------- top bar ---------- */
       .topbar {
@@ -210,8 +214,26 @@
       .status-doing { background: var(--amber); color: #2c1e05; }
       .status-new { background: var(--brick); color: #fdf3ec; }
 
+      /* projects: two-column grid on wide screens; third project spans the full row */
+      @media (min-width: 761px) {
+        .proj-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.75rem; }
+        .proj-grid .proj {
+          grid-template-columns: 1fr auto;
+          grid-template-areas: "when status" "body body";
+          column-gap: 1rem;
+        }
+        .proj-grid .proj .when { grid-area: when; }
+        .proj-grid .proj > div:not(.when) { grid-area: body; }
+        .proj-grid .proj .status { grid-area: status; justify-self: end; }
+        .proj-grid .proj:last-child {
+          grid-column: 1 / -1;
+          grid-template-columns: 7.5rem 1fr auto;
+          grid-template-areas: "when body status";
+        }
+      }
+
       /* music */
-      .music-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+      .music-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2.5rem; align-items: start; }
       .playlist-name { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 1.35rem; margin-bottom: 0.4rem; }
       .playlist-desc { color: var(--ink-soft); font-size: 0.97rem; margin-bottom: 1rem; }
       .artists { display: flex; flex-wrap: wrap; gap: 0.45rem; }
@@ -348,6 +370,7 @@
             <span class="rule"></span>
           </div>
 
+          <div class="proj-grid">
           <article class="proj">
             <div class="when">2026 · 11</div>
             <div>
@@ -414,6 +437,7 @@
             </div>
             <span class="status status-done">已上线</span>
           </article>
+          </div>
         </section>
 
         <!-- music -->

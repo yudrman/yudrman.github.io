@@ -3,85 +3,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>搜索 · usin 的主页</title>
-<meta name="description" content="usin 的专属搜索：DeepSeek / 博查 / Tavily / Brave / Serper 多接口可切换">
+<title>专属搜索 · usin 的主页</title>
+<meta name="description" content="usin 的专属搜索：DeepSeek / 博查 / Tavily / Brave / Serper 多接口可切换，风格与主页统一">
 <style>
   :root{
-    --ink:#202124; --muted:#70757a; --line:#dfe1e5; --hover:#f8f9fa;
-    --accent:#c4502f; --bg:#ffffff; --card:#ffffff;
+    --paper:#f4ecdc; --ink:#22302c; --ink-soft:#4c5a54;
+    --teal:#175263; --teal-deep:#103c49; --amber:#dd9426; --brick:#b3402a;
+    --line:#22302c33; --card:#faf5e9;
+    --shadow:0 10px 30px rgba(34,48,44,.14);
   }
   @media (prefers-color-scheme: dark){
-    :root{--ink:#e8eaed; --muted:#9aa0a6; --line:#3c4043; --hover:#303134; --bg:#202124; --card:#202124}
+    :root{
+      --paper:#12201f; --ink:#ece4d0; --ink-soft:#a9b5ac;
+      --teal:#7fb6c4; --teal-deep:#9fd0dd; --amber:#e8a83e; --brick:#e0785c;
+      --line:#ece4d02e; --card:#1a2b29;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
-       background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
-  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
-  header a{color:var(--muted);text-decoration:none;font-size:14px}
-  header a:hover{text-decoration:underline}
-  .gear{background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted);padding:6px}
-  main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:0 18px}
+  body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px}
+  header a{color:var(--ink-soft);text-decoration:none;font-size:14px}
+  header a:hover{color:var(--brick)}
+  .gear{background:var(--card);border:1px solid var(--line);border-radius:50%;
+        width:40px;height:40px;font-size:19px;cursor:pointer;color:var(--ink-soft)}
+  .gear:hover{border-color:var(--teal);color:var(--teal-deep)}
+  main{flex:1;width:100%;max-width:700px;margin:0 auto;padding:0 18px}
   .hero{text-align:center;padding-top:9vh;transition:padding .25s}
-  body.searched .hero{padding-top:12px}
-  .logo{font-size:52px;font-weight:700;letter-spacing:2px;margin:0 0 6px}
-  .logo .u{color:var(--accent)}
-  .tagline{color:var(--muted);font-size:14px;margin-bottom:30px}
+  body.searched .hero{padding-top:10px}
+  .logo{font-family:"Noto Serif SC",serif;font-size:50px;font-weight:700;margin:0 0 6px;color:var(--teal-deep)}
+  .logo .dot{color:var(--brick)}
+  body.searched .logo{font-size:28px;margin-bottom:12px}
+  .tagline{color:var(--ink-soft);font-size:14px;margin-bottom:30px}
   body.searched .tagline{display:none}
-  body.searched .logo{font-size:30px;margin-bottom:14px}
-  .searchbox{display:flex;align-items:center;border:1px solid var(--line);border-radius:24px;
-             padding:4px 8px 4px 18px;box-shadow:0 1px 6px rgba(32,33,36,.08)}
-  .searchbox:hover,.searchbox:focus-within{box-shadow:0 2px 10px rgba(32,33,36,.18)}
-  .searchbox input{flex:1;border:0;outline:none;font-size:16px;background:transparent;color:var(--ink);height:38px}
-  .searchbox button{background:var(--accent);color:#fff;border:0;border-radius:20px;
-                    padding:9px 22px;font-size:15px;cursor:pointer}
-  .searchbox button:disabled{opacity:.55;cursor:wait}
-  .providers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
-  .pill{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:16px;
-        padding:6px 14px;font-size:13px;cursor:pointer}
-  .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .toolbar{display:flex;justify-content:center;gap:10px;margin-top:10px}
-  .toolbar select{border:1px solid var(--line);background:var(--card);color:var(--muted);
-                  border-radius:8px;padding:5px 8px;font-size:13px}
-  .settings{display:none;border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px auto 0;max-width:680px;text-align:left}
-  .settings.open{display:block}
-  .settings label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
-  .keyrow{display:flex;gap:10px}
-  .keyrow input{flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
-                background:transparent;color:var(--ink);font-size:14px;outline:none}
-  .keyrow button{background:var(--hover);color:var(--ink);border:1px solid var(--line);
-                 border-radius:9px;padding:10px 16px;font-size:13px;cursor:pointer}
-  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
-  .hint a{color:var(--accent)}
+  .searchbox{display:flex;align-items:center;background:var(--card);
+             border:1.5px solid var(--teal);border-radius:26px;padding:4px 6px 4px 8px;box-shadow:var(--shadow)}
+  .engine{border:0;background:transparent;color:var(--teal-deep);font-size:14px;font-weight:600;
+          padding:8px 4px;outline:none;cursor:pointer;max-width:118px;font-family:inherit}
+  .divider{width:1px;height:22px;background:var(--line);margin:0 8px 0 2px}
+  .searchbox input{flex:1;border:0;outline:none;font-size:16px;background:transparent;color:var(--ink);height:38px;min-width:60px}
+  .searchbox .go{background:var(--brick);color:#fff;border:0;border-radius:21px;
+                 padding:10px 24px;font-size:15px;cursor:pointer}
+  .searchbox .go:disabled{opacity:.55;cursor:wait}
+  .under{margin-top:14px;color:var(--ink-soft);font-size:12.5px}
+  .under button{background:none;border:0;color:var(--teal);cursor:pointer;font-size:12.5px;text-decoration:underline;padding:0}
   #results{margin:26px 0 50px;text-align:left}
-  .result{padding:14px 4px;border-bottom:1px solid var(--line)}
-  .result a.title{color:var(--ink);font-size:18px;font-weight:600;text-decoration:none}
-  .result a.title:hover{color:var(--accent);text-decoration:underline}
-  .meta{font-size:12px;color:var(--muted);margin:4px 0 6px;word-break:break-all}
-  .snippet{font-size:14px;line-height:1.65;color:var(--ink);opacity:.85}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:14px;
+          padding:14px 16px;margin-bottom:12px}
+  .result a.title{color:var(--teal-deep);font-size:17px;font-weight:600;text-decoration:none}
+  .result a.title:hover{color:var(--brick)}
+  .meta{font-size:12px;color:var(--ink-soft);margin:4px 0 6px;word-break:break-all}
+  .snippet{font-size:14px;line-height:1.65;color:var(--ink);opacity:.88}
   .badge{display:inline-block;border:1px solid var(--line);border-radius:12px;
-         padding:0 8px;font-size:11px;color:var(--muted);margin-right:6px}
-  .err{display:none;background:#fdecea;border:1px solid #f5c6c0;color:#7a271a;border-radius:10px;
+         padding:0 8px;font-size:11px;color:var(--ink-soft);margin-right:6px}
+  .toolbar{display:flex;justify-content:flex-end;margin-top:16px}
+  .toolbar select{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+                  border-radius:8px;padding:5px 8px;font-size:13px}
+  .err{display:none;background:#f7e3dc;border:1px solid var(--brick);color:#7a271a;border-radius:10px;
        padding:12px 14px;font-size:14px;line-height:1.6;margin-top:18px;text-align:left}
-  .empty{display:none;color:var(--muted);text-align:center;padding:26px 0;font-size:14px}
-  footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
-  footer a{color:var(--muted)}
+  @media (prefers-color-scheme: dark){.err{background:#3a2320;color:#f0c9bd}}
+  .empty{display:none;color:var(--ink-soft);text-align:center;padding:26px 0;font-size:14px}
+  footer{text-align:center;color:var(--ink-soft);font-size:12px;padding:18px}
+  footer a{color:var(--ink-soft)}
+  /* 设置弹窗 */
+  .backdrop{display:none;position:fixed;inset:0;background:rgba(16,32,31,.5);z-index:50;
+            align-items:flex-start;justify-content:center;padding:6vh 14px 20px}
+  .backdrop.open{display:flex}
+  .modal{background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
+         width:100%;max-width:560px;max-height:84vh;overflow:auto;padding:22px 22px 16px}
+  .modal h2{font-family:"Noto Serif SC",serif;margin:0 0 4px;font-size:21px;color:var(--teal-deep)}
+  .modal .sub{color:var(--ink-soft);font-size:12.5px;margin-bottom:14px;line-height:1.6}
+  .eng{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+  .eng .name{font-weight:600;font-size:15px;margin-bottom:2px}
+  .eng .name .cur{color:var(--brick);font-size:12px;font-weight:400;margin-left:6px}
+  .eng .hint{font-size:12px;color:var(--ink-soft);line-height:1.55;margin-bottom:8px}
+  .eng .hint a{color:var(--teal)}
+  .eng .row{display:flex;gap:8px}
+  .eng input{flex:1;padding:9px 11px;border-radius:8px;border:1px solid var(--line);
+             background:var(--paper);color:var(--ink);font-size:13.5px;outline:none;min-width:50px}
+  .eng button{background:var(--teal-deep);color:var(--paper);border:0;border-radius:8px;
+              padding:9px 15px;font-size:13px;cursor:pointer;white-space:nowrap}
+  @media (prefers-color-scheme: dark){.eng button{color:#12201f}}
+  .eng .use{background:var(--card);color:var(--teal-deep);border:1px solid var(--teal)}
+  .modal .closebar{display:flex;justify-content:flex-end;margin-top:6px}
+  .modal .closebtn{background:var(--brick);color:#fff;border:0;border-radius:9px;
+                   padding:10px 26px;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
   <a href="/">← 回主页</a>
-  <button class="gear" id="gear" title="接口与 Key 设置">⚙️</button>
+  <button class="gear" id="gear" title="设置（管理搜索引擎与 Key）">⚙️</button>
 </header>
 
 <main>
   <div class="hero">
-    <h1 class="logo"><span class="u">u</span>sin 搜索</h1>
-    <div class="tagline">一个框，五个搜索引擎，随手切</div>
+    <h1 class="logo">usin 搜索<span class="dot">。</span></h1>
+    <div class="tagline">和主页同一个味儿的搜索 · 引擎藏在框里，设置在齿轮里</div>
     <div class="searchbox">
+      <select class="engine" id="engine" title="选择搜索引擎"></select>
+      <div class="divider"></div>
       <input type="text" id="q" placeholder="输入搜索词，回车即搜" autofocus>
-      <button id="go">搜索</button>
+      <button class="go" id="go">搜索</button>
     </div>
-    <div class="providers" id="providers"></div>
     <div class="toolbar">
       <select id="count">
         <option value="5">5 条</option>
@@ -89,17 +114,7 @@
         <option value="20">20 条</option>
       </select>
     </div>
-
-    <div class="settings" id="settings">
-      <label id="keylabel">API Key</label>
-      <div class="keyrow">
-        <input type="password" id="apikey" placeholder="填入当前接口的 Key" autocomplete="off">
-        <button id="savekey">保存</button>
-      </div>
-      <div class="hint" id="keyhint"></div>
-      <div class="hint">Key 只保存在这台设备的浏览器里，不经过任何服务器中转（搜索请求从浏览器直连所选接口）。</div>
-    </div>
-
+    <div class="under">当前引擎的 Key 在右上角 ⚙️ 设置里管理 · <button id="openSettings2">打开设置</button></div>
     <div class="err" id="err"></div>
     <div class="empty" id="empty">没有搜到结果，换个关键词试试</div>
   </div>
@@ -107,6 +122,16 @@
 </main>
 
 <footer>由 DeepSeek / 博查 / Tavily / Brave / Serper 提供搜索结果 · <a href="/">usin 的主页</a></footer>
+
+<!-- 设置弹窗 -->
+<div class="backdrop" id="backdrop">
+  <div class="modal">
+    <h2>设置 · 搜索引擎</h2>
+    <div class="sub">像传统浏览器一样在这里管理搜索引擎：给每个引擎填好 API Key（只保存在这台设备的浏览器里，不经过任何服务器），点「用这个」即可切换当前引擎。</div>
+    <div id="englist"></div>
+    <div class="closebar"><button class="closebtn" id="closeSettings">完成</button></div>
+  </div>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -219,7 +244,7 @@ async function checkResp(resp){
     const m = (j.error && j.error.message) || j.message || j.msg;
     if(m) msg += '：'+m;
   }catch(e){}
-  if(resp.status===401 || resp.status===403) msg += ' — 多半是 Key 无效或没权限，点右上角 ⚙️ 检查 Key';
+  if(resp.status===401 || resp.status===403) msg += ' — 多半是 Key 无效或没权限，去右上角 ⚙️ 设置里检查';
   if(resp.status===402) msg += ' — 余额不足，充值后再试';
   if(resp.status===429) msg += ' — 请求太频繁或免费额度用完';
   throw new Error(msg);
@@ -228,38 +253,57 @@ async function checkResp(resp){
 function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
 
 let current = localStorage.getItem('search_provider') || 'deepseek';
-const pillsBox = $('providers'), keyInput = $('apikey');
+const engineSel = $('engine');
 
-function renderPills(){
-  pillsBox.innerHTML = Object.keys(PROVIDERS).map(k =>
-    '<button class="pill'+(k===current?' on':'')+'" data-p="'+k+'">'+PROVIDERS[k].name+'</button>'
+function renderEngineSel(){
+  engineSel.innerHTML = Object.keys(PROVIDERS).map(k =>
+    '<option value="'+k+'"'+(k===current?' selected':'')+'>'+PROVIDERS[k].name+'</option>'
   ).join('');
-  pillsBox.querySelectorAll('.pill').forEach(b => b.onclick = () => { current = b.dataset.p; saveProvider(); });
 }
-function saveProvider(){
-  localStorage.setItem('search_provider', current);
-  keyInput.value = localStorage.getItem('key_'+current) || '';
-  $('keylabel').textContent = PROVIDERS[current].name + ' 的 API Key（只存在本机浏览器）';
-  $('keyhint').innerHTML = PROVIDERS[current].keyHint;
-  renderPills();
-}
-renderPills(); saveProvider();
+engineSel.onchange = () => { current = engineSel.value; localStorage.setItem('search_provider', current); renderSettings(); };
+renderEngineSel();
 
-$('gear').onclick = () => $('settings').classList.toggle('open');
-$('savekey').onclick = () => {
-  localStorage.setItem('key_'+current, keyInput.value.trim());
-  alert('Key 已保存在本机浏览器');
-};
+/* 设置弹窗 */
+function renderSettings(){
+  $('englist').innerHTML = Object.keys(PROVIDERS).map(k => {
+    const p = PROVIDERS[k];
+    const v = localStorage.getItem('key_'+k) || '';
+    return '<div class="eng">'
+      + '<div class="name">'+p.name+(k===current?'<span class="cur">● 当前引擎</span>':'')+'</div>'
+      + '<div class="hint">'+p.keyHint+'</div>'
+      + '<div class="row"><input type="password" id="key_'+k+'" placeholder="填入 '+p.name+' 的 API Key" value="'+esc(v)+'" autocomplete="off">'
+      + '<button data-save="'+k+'">保存</button>'
+      + (k===current?'':'<button class="use" data-use="'+k+'">用这个</button>')
+      + '</div></div>';
+  }).join('');
+  $('englist').querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
+    const k = b.dataset.save;
+    localStorage.setItem('key_'+k, $('key_'+k).value.trim());
+    b.textContent = '已保存 ✓'; setTimeout(()=>{ b.textContent='保存'; }, 1200);
+  });
+  $('englist').querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+    current = b.dataset.use;
+    localStorage.setItem('search_provider', current);
+    renderEngineSel(); renderSettings();
+  });
+}
+function openSettings(){ renderSettings(); $('backdrop').classList.add('open'); }
+function closeSettings(){ $('backdrop').classList.remove('open'); }
+$('gear').onclick = openSettings;
+$('openSettings2').onclick = openSettings;
+$('closeSettings').onclick = closeSettings;
+$('backdrop').addEventListener('click', e => { if(e.target === $('backdrop')) closeSettings(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSettings(); });
 
 async function doSearch(){
-  const key = (localStorage.getItem('key_'+current) || keyInput.value).trim();
+  const key = (localStorage.getItem('key_'+current) || '').trim();
   const q = $('q').value.trim();
   const err = $('err'); err.style.display='none';
   $('empty').style.display='none'; $('results').innerHTML='';
   if(!q) return;
   if(!key){
-    $('settings').classList.add('open');
-    err.textContent = '先在设置里填入并保存 ' + PROVIDERS[current].name + ' 的 API Key（已自动为你打开设置）';
+    openSettings();
+    err.textContent = '还没给 ' + PROVIDERS[current].name + ' 填 Key — 已打开设置弹窗，填好保存后回来再搜';
     err.style.display='block'; return;
   }
   document.body.classList.add('searched');

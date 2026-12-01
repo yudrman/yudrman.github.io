@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>搜索 · usin 的主页</title>
+<meta name="description" content="usin 的专属搜索：DeepSeek / 博查 / Tavily / Brave / Serper 多接口可切换">
+<style>
+  :root{
+    --ink:#202124; --muted:#70757a; --line:#dfe1e5; --hover:#f8f9fa;
+    --accent:#c4502f; --bg:#ffffff; --card:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--ink:#e8eaed; --muted:#9aa0a6; --line:#3c4043; --hover:#303134; --bg:#202124; --card:#202124}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+       background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  header a:hover{text-decoration:underline}
+  .gear{background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted);padding:6px}
+  main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:0 18px}
+  .hero{text-align:center;padding-top:9vh;transition:padding .25s}
+  body.searched .hero{padding-top:12px}
+  .logo{font-size:52px;font-weight:700;letter-spacing:2px;margin:0 0 6px}
+  .logo .u{color:var(--accent)}
+  .tagline{color:var(--muted);font-size:14px;margin-bottom:30px}
+  body.searched .tagline{display:none}
+  body.searched .logo{font-size:30px;margin-bottom:14px}
+  .searchbox{display:flex;align-items:center;border:1px solid var(--line);border-radius:24px;
+             padding:4px 8px 4px 18px;box-shadow:0 1px 6px rgba(32,33,36,.08)}
+  .searchbox:hover,.searchbox:focus-within{box-shadow:0 2px 10px rgba(32,33,36,.18)}
+  .searchbox input{flex:1;border:0;outline:none;font-size:16px;background:transparent;color:var(--ink);height:38px}
+  .searchbox button{background:var(--accent);color:#fff;border:0;border-radius:20px;
+                    padding:9px 22px;font-size:15px;cursor:pointer}
+  .searchbox button:disabled{opacity:.55;cursor:wait}
+  .providers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+  .pill{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:16px;
+        padding:6px 14px;font-size:13px;cursor:pointer}
+  .pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .toolbar{display:flex;justify-content:center;gap:10px;margin-top:10px}
+  .toolbar select{border:1px solid var(--line);background:var(--card);color:var(--muted);
+                  border-radius:8px;padding:5px 8px;font-size:13px}
+  .settings{display:none;border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px auto 0;max-width:680px;text-align:left}
+  .settings.open{display:block}
+  .settings label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  .keyrow{display:flex;gap:10px}
+  .keyrow input{flex:1;padding:10px 12px;border-radius:9px;border:1px solid var(--line);
+                background:transparent;color:var(--ink);font-size:14px;outline:none}
+  .keyrow button{background:var(--hover);color:var(--ink);border:1px solid var(--line);
+                 border-radius:9px;padding:10px 16px;font-size:13px;cursor:pointer}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+  .hint a{color:var(--accent)}
+  #results{margin:26px 0 50px;text-align:left}
+  .result{padding:14px 4px;border-bottom:1px solid var(--line)}
+  .result a.title{color:var(--ink);font-size:18px;font-weight:600;text-decoration:none}
+  .result a.title:hover{color:var(--accent);text-decoration:underline}
+  .meta{font-size:12px;color:var(--muted);margin:4px 0 6px;word-break:break-all}
+  .snippet{font-size:14px;line-height:1.65;color:var(--ink);opacity:.85}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:12px;
+         padding:0 8px;font-size:11px;color:var(--muted);margin-right:6px}
+  .err{display:none;background:#fdecea;border:1px solid #f5c6c0;color:#7a271a;border-radius:10px;
+       padding:12px 14px;font-size:14px;line-height:1.6;margin-top:18px;text-align:left}
+  .empty{display:none;color:var(--muted);text-align:center;padding:26px 0;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← 回主页</a>
+  <button class="gear" id="gear" title="接口与 Key 设置">⚙️</button>
+</header>
+
+<main>
+  <div class="hero">
+    <h1 class="logo"><span class="u">u</span>sin 搜索</h1>
+    <div class="tagline">一个框，五个搜索引擎，随手切</div>
+    <div class="searchbox">
+      <input type="text" id="q" placeholder="输入搜索词，回车即搜" autofocus>
+      <button id="go">搜索</button>
+    </div>
+    <div class="providers" id="providers"></div>
+    <div class="toolbar">
+      <select id="count">
+        <option value="5">5 条</option>
+        <option value="10" selected>10 条</option>
+        <option value="20">20 条</option>
+      </select>
+    </div>
+
+    <div class="settings" id="settings">
+      <label id="keylabel">API Key</label>
+      <div class="keyrow">
+        <input type="password" id="apikey" placeholder="填入当前接口的 Key" autocomplete="off">
+        <button id="savekey">保存</button>
+      </div>
+      <div class="hint" id="keyhint"></div>
+      <div class="hint">Key 只保存在这台设备的浏览器里，不经过任何服务器中转（搜索请求从浏览器直连所选接口）。</div>
+    </div>
+
+    <div class="err" id="err"></div>
+    <div class="empty" id="empty">没有搜到结果，换个关键词试试</div>
+  </div>
+  <div id="results"></div>
+</main>
+
+<footer>由 DeepSeek / 博查 / Tavily / Brave / Serper 提供搜索结果 · <a href="/">usin 的主页</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const PROVIDERS = {
+  deepseek: {
+    name: 'DeepSeek',
+    keyHint: '去 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a> 创建 Key。按次计费：1000 次成功请求 5 元，无结果不计费。支持 site: / lang: / after: 语法。',
+    async search(key, q, count){
+      const resp = await fetch('https://api.deepseek.com/v1/tools/search', {
+        method:'POST',
+        headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+        body: JSON.stringify({query:q, count:count})
+      });
+      await checkResp(resp);
+      const data = await resp.json();
+      return (data.results||[]).map(r => ({
+        title:r.title, url:r.url, site:r.site_name||'',
+        date: r.date ? new Date(r.date).toLocaleDateString('zh-CN') : '',
+        snippet: r.snippet || r.summary || '',
+        badges: [
+          (typeof r.authority==='number' && r.authority>=0) ? '权威度 '+r.authority+'/4' : '',
+          (typeof r.rerank_score==='number') ? '相关 '+r.rerank_score.toFixed(1) : ''
+        ].filter(Boolean)
+      }));
+    }
+  },
+  bocha: {
+    name: '博查',
+    keyHint: '去 <a href="https://open.bochaai.com" target="_blank" rel="noopener">open.bochaai.com</a> 注册创建 Key。国内接口，中文结果本土化，按次付费。',
+    async search(key, q, count){
+      const resp = await fetch('https://api.bochaai.com/v1/web-search', {
+        method:'POST',
+        headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+        body: JSON.stringify({query:q, summary:true, count:count})
+      });
+      await checkResp(resp);
+      const data = await resp.json();
+      const pages = (data.data && data.data.webPages && data.data.webPages.value) || [];
+      return pages.map(r => ({
+        title:r.name, url:r.url, site:r.siteName||'',
+        date: r.datePublished ? new Date(r.datePublished).toLocaleDateString('zh-CN') : '',
+        snippet: r.summary || r.snippet || '',
+        badges: []
+      }));
+    }
+  },
+  tavily: {
+    name: 'Tavily',
+    keyHint: '去 <a href="https://tavily.com" target="_blank" rel="noopener">tavily.com</a> 注册，免费版每月 1000 次，不用绑卡。Key 以 tvly- 开头。',
+    async search(key, q, count){
+      const resp = await fetch('https://api.tavily.com/search', {
+        method:'POST',
+        headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+        body: JSON.stringify({query:q, max_results:count, search_depth:'basic', include_answer:false})
+      });
+      await checkResp(resp);
+      const data = await resp.json();
+      return (data.results||[]).map(r => ({
+        title:r.title, url:r.url, site:'',
+        date: r.published_date ? new Date(r.published_date).toLocaleDateString('zh-CN') : '',
+        snippet: r.content || '',
+        badges: (typeof r.score==='number') ? ['相关 '+(r.score*100).toFixed(0)+'%'] : []
+      }));
+    }
+  },
+  brave: {
+    name: 'Brave',
+    keyHint: '去 <a href="https://brave.com/search/api/" target="_blank" rel="noopener">brave.com/search/api</a> 订阅免费版，每月 2000 次（注册需绑卡）。',
+    async search(key, q, count){
+      const u = 'https://api.search.brave.com/res/v1/web/search?q=' + encodeURIComponent(q) + '&count=' + Math.min(count,20);
+      const resp = await fetch(u, {headers:{'X-Subscription-Token':key,'Accept':'application/json'}});
+      await checkResp(resp);
+      const data = await resp.json();
+      const list = (data.web && data.web.results) || [];
+      return list.map(r => ({
+        title:r.title, url:r.url, site:(r.profile && r.profile.name) || '',
+        date: r.age || '',
+        snippet: r.description || '',
+        badges: []
+      }));
+    }
+  },
+  serper: {
+    name: 'Serper',
+    keyHint: '去 <a href="https://serper.dev" target="_blank" rel="noopener">serper.dev</a> 注册，送 2500 次免费额度。返回的是 Google 搜索结果。',
+    async search(key, q, count){
+      const resp = await fetch('https://google.serper.dev/search', {
+        method:'POST',
+        headers:{'X-API-KEY':key,'Content-Type':'application/json'},
+        body: JSON.stringify({q:q, num:count})
+      });
+      await checkResp(resp);
+      const data = await resp.json();
+      return (data.organic||[]).map(r => ({
+        title:r.title, url:r.link, site:'',
+        date: r.date || '',
+        snippet: r.snippet || '',
+        badges: []
+      }));
+    }
+  }
+};
+
+async function checkResp(resp){
+  if(resp.ok) return;
+  let msg = '请求失败（HTTP '+resp.status+'）';
+  try{
+    const j = await resp.json();
+    const m = (j.error && j.error.message) || j.message || j.msg;
+    if(m) msg += '：'+m;
+  }catch(e){}
+  if(resp.status===401 || resp.status===403) msg += ' — 多半是 Key 无效或没权限，点右上角 ⚙️ 检查 Key';
+  if(resp.status===402) msg += ' — 余额不足，充值后再试';
+  if(resp.status===429) msg += ' — 请求太频繁或免费额度用完';
+  throw new Error(msg);
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+
+let current = localStorage.getItem('search_provider') || 'deepseek';
+const pillsBox = $('providers'), keyInput = $('apikey');
+
+function renderPills(){
+  pillsBox.innerHTML = Object.keys(PROVIDERS).map(k =>
+    '<button class="pill'+(k===current?' on':'')+'" data-p="'+k+'">'+PROVIDERS[k].name+'</button>'
+  ).join('');
+  pillsBox.querySelectorAll('.pill').forEach(b => b.onclick = () => { current = b.dataset.p; saveProvider(); });
+}
+function saveProvider(){
+  localStorage.setItem('search_provider', current);
+  keyInput.value = localStorage.getItem('key_'+current) || '';
+  $('keylabel').textContent = PROVIDERS[current].name + ' 的 API Key（只存在本机浏览器）';
+  $('keyhint').innerHTML = PROVIDERS[current].keyHint;
+  renderPills();
+}
+renderPills(); saveProvider();
+
+$('gear').onclick = () => $('settings').classList.toggle('open');
+$('savekey').onclick = () => {
+  localStorage.setItem('key_'+current, keyInput.value.trim());
+  alert('Key 已保存在本机浏览器');
+};
+
+async function doSearch(){
+  const key = (localStorage.getItem('key_'+current) || keyInput.value).trim();
+  const q = $('q').value.trim();
+  const err = $('err'); err.style.display='none';
+  $('empty').style.display='none'; $('results').innerHTML='';
+  if(!q) return;
+  if(!key){
+    $('settings').classList.add('open');
+    err.textContent = '先在设置里填入并保存 ' + PROVIDERS[current].name + ' 的 API Key（已自动为你打开设置）';
+    err.style.display='block'; return;
+  }
+  document.body.classList.add('searched');
+  const btn = $('go'); btn.disabled = true; btn.textContent = '…';
+  try{
+    const list = await PROVIDERS[current].search(key, q, parseInt($('count').value,10));
+    if(!list.length){ $('empty').style.display='block'; return; }
+    $('results').innerHTML = list.map(r =>
+      '<div class="result">'
+      + '<a class="title" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a>'
+      + '<div class="meta">'+esc(r.site)+(r.site?' · ':'')+esc(r.url)+(r.date?' · '+esc(r.date):'')+'</div>'
+      + (r.badges.length ? '<div style="margin-bottom:6px">'+r.badges.map(b=>'<span class="badge">'+esc(b)+'</span>').join('')+'</div>' : '')
+      + '<div class="snippet">'+esc(r.snippet)+'</div>'
+      + '</div>'
+    ).join('');
+  }catch(e){
+    err.textContent = '出错了：' + e.message + '（若提示 Failed to fetch，多半是该接口不允许浏览器直连/CORS 拦截，把报错发给 Muse 看）';
+    err.style.display='block';
+  }finally{
+    btn.disabled = false; btn.textContent = '搜索';
+  }
+}
+$('go').onclick = doSearch;
+$('q').addEventListener('keydown', e => { if(e.key==='Enter') doSearch(); });
+</script>
+</body>
+</html>
